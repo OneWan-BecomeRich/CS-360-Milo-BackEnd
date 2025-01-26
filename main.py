@@ -21,7 +21,7 @@ class UserBase(BaseModel):
     subscriptionplan:str
     
     class Config:
-        orm_mode=True
+        from_attributes =True
 
 class UserCreate(UserBase):
     password: str
@@ -33,7 +33,7 @@ class UserResponse(BaseModel):
     updated_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes  = True
 
 #----------------------------------------------------------------------------
 #products
@@ -47,7 +47,7 @@ class ProductsBase(BaseModel):
     inventorycount:int
 
     class Config:
-        orm_mode=True
+        from_attributes =True
 
 class ProductsCreate(ProductsBase):
     pass
@@ -59,7 +59,7 @@ class ProductResponse(BaseModel):
     updated_at: datetime
 
     class Config:
-        orm_mode=True
+        from_attributes =True
 
 #----------------------------------------------------------------------------
 # Base model for Joins
@@ -72,7 +72,7 @@ class ProductUserBase(BaseModel):
     inventorycount:int
 
     class Config:
-        orm_mode=True
+        from_attributes =True
 #----------------------------------------------------------------------------
 
 def get_db():
@@ -85,6 +85,9 @@ def get_db():
 db_dependency=Annotated[Session,Depends(get_db)]
 
 
+@app.get("/")
+def home():
+    return {"message":"This is an API for the Milo application"}
 #----------------------------------------------------------------------------
 #CRUD users
 
