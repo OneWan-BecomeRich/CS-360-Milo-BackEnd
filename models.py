@@ -39,9 +39,9 @@ class ShopAccounts(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     shopname = Column(String, nullable=False)
-    apiKey = Column(String)  # Store encrypted API keys
-    apiSecret = Column(String)
-    apiToken = Column(String)
+    apiKey = Column("apikey",String)  # Store encrypted API keys
+    apiSecret = Column("apisecret",String)
+    apiToken = Column("apitoken",String)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -118,9 +118,9 @@ class Mlmodels(Base):
     id = Column(Integer, primary_key=True)
     modelname = Column(String, nullable=False)
     description = Column(Text)
-    apiKey = Column(String)  # Store encrypted API keys
-    apiSecret = Column(String)
-    apiToken = Column(String)
+    apiKey = Column("apikey",String)  # Store encrypted API keys
+    apiSecret = Column("apisecret",String)
+    apiToken = Column("apitoken",String)
     version = Column(String, nullable=False)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
