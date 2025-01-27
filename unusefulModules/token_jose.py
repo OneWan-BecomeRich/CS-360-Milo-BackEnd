@@ -8,7 +8,7 @@ Payload={
     "name":"Daniel",
     "expiration_time":"15min"
 }
-
+# JSON Web Token
 token=jwt.encode(Payload,secret_key,"HS256")
 
 print("here starts the code")

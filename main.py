@@ -92,13 +92,15 @@ def post_users(user: UserCreate,db:db_dependency):
     if(user_duplicated):
         raise HTTPException(status_code=400, detail="Email is already registered buddy!")
     
-    new_user=models.Users(
-        name=user.name,
-        email=user.email,
-        password=user.password,
-        subscriptionplan=user.subscriptionplan
+    # new_user=models.Users(
+    #     name=user.name,
+    #     email=user.email,
+    #     password=user.password,
+    #     subscriptionplan=user.subscriptionplan
 
-    )
+    # )
+
+    new_user=models.Users(**user.model_dump())
 
     db.add(new_user)
     db.commit()
