@@ -12,7 +12,8 @@ from datetime import datetime #just to avoid a warning
 app=FastAPI()
 models.Base.metadata.create_all(bind=engine)
 
-
+# class Config:
+#     from_attributes =True
 #----------------------------------------------------------------------------
 #users
 class UserBase(BaseModel):
@@ -20,9 +21,6 @@ class UserBase(BaseModel):
     email:EmailStr
     subscriptionplan:str
     
-    class Config:
-        from_attributes =True
-
 class UserCreate(UserBase):
     password: str
 
@@ -31,10 +29,6 @@ class UserResponse(BaseModel):
     name:str
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes  = True
-
 #----------------------------------------------------------------------------
 #products
 
@@ -46,9 +40,6 @@ class ProductsBase(BaseModel):
     price:float
     inventorycount:int
 
-    class Config:
-        from_attributes =True
-
 class ProductsCreate(ProductsBase):
     pass
 
@@ -57,10 +48,6 @@ class ProductResponse(BaseModel):
     name:str
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes =True
-
 #----------------------------------------------------------------------------
 # Base model for Joins
 
@@ -70,10 +57,10 @@ class ProductUserBase(BaseModel):
     category:str
     price:float
     inventorycount:int
-
-    class Config:
-        from_attributes =True
 #----------------------------------------------------------------------------
+class MLMBase(BaseModel):
+    modelname: str
+    apiKey:str
 
 def get_db():
     db=SessionLocal()
@@ -91,6 +78,10 @@ def home():
 #----------------------------------------------------------------------------
 #CRUD users
 
+@app.get("/mlmodels",response_model=List[MLMBase])
+async def read_models(db:db_dependency):
+    return db.query(models.Mlmodels).all()
+
 @app.get("/users", response_model=List[UserBase])
 def read_users(db:db_dependency):
     return db.query(models.Users).all()
@@ -99,15 +90,17 @@ def read_users(db:db_dependency):
 def post_users(user: UserCreate,db:db_dependency):
     user_duplicated=db.query(models.Users).filter(models.Users.email==user.email).first()
     if(user_duplicated):
-        return HTTPException(status_code=400, detail="Email is already registered buddy!")
+        raise HTTPException(status_code=400, detail="Email is already registered buddy!")
     
-    new_user=models.Users(
-        name=user.name,
-        email=user.email,
-        password=user.password,
-        subscriptionplan=user.subscriptionplan
+    # new_user=models.Users(
+    #     name=user.name,
+    #     email=user.email,
+    #     password=user.password,
+    #     subscriptionplan=user.subscriptionplan
 
-    )
+    # )
+
+    new_user=models.Users(**user.model_dump())
 
     db.add(new_user)
     db.commit()
