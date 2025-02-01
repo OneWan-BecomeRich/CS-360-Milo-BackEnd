@@ -18,7 +18,7 @@ db_dependency=Annotated[Session,Depends(get_db)]
 #Router creation
 router=APIRouter(
     prefix="/mlmodels",
-    tags=["mlmodels"]
+    tags=["Ml Models"]
 )
 
 #pydantic models

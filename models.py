@@ -23,7 +23,7 @@ class Users(Base):
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False)
     password = Column(String, nullable=False)  # Store hashed passwords
-    subscriptionplan = Column(String)
+    subscriptionplan = Column(String,nullable=True)
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 

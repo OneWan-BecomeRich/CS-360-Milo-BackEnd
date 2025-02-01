@@ -4,6 +4,7 @@ from database import SessionLocal
 from typing import List, Annotated
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, HTTPException, Depends
+from Routers.auth import validate_user
 import models
 
 def get_db():
@@ -18,6 +19,8 @@ router=APIRouter(
     prefix="/users",
     tags=["users"]
 )
+
+user_dependency=Annotated[models.Users,Depends(validate_user)]
 
 #users
 class UserBase(BaseModel):
@@ -35,30 +38,34 @@ class UserResponse(BaseModel):
     updated_at: datetime
 
 db_dependency=Annotated[Session,Depends(get_db)]
+#db: db_dependency
+#db: Session=Depends(get_db)
 
 
 @router.get("/", response_model=List[UserBase])
 def read_users(db:db_dependency):
     return db.query(models.Users).all()
 
-@router.post("/",response_model=UserResponse)
-def post_users(user: UserCreate,db:db_dependency):
-    user_duplicated=db.query(models.Users).filter(models.Users.email==user.email).first()
-    if(user_duplicated):
-        raise HTTPException(status_code=400, detail="Email is already registered buddy!")
+
+@router.get("/currentUser",response_model=UserResponse)
+def current_user(user:user_dependency):
     
-    # new_user=models.Users(
+    return UserResponse(
+        id=user.id,
+        name=user.name,
+        created_at=user.created_at,
+        updated_at=user.updated_at
+    )
+
+
+
+
+
+#new_user=models.Users(**user.model_dump())
+ # new_user=models.Users(
     #     name=user.name,
     #     email=user.email,
     #     password=user.password,
     #     subscriptionplan=user.subscriptionplan
 
     # )
-
-    new_user=models.Users(**user.model_dump())
-
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-
-    return new_user
