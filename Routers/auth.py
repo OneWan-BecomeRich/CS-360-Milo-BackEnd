@@ -7,7 +7,7 @@ from datetime import datetime,timedelta, timezone#just to avoid a warning
 from database import SessionLocal
 from typing import List, Annotated, Optional
 from sqlalchemy.orm import Session
-from fastapi import APIRouter, HTTPException, Depends, Form
+from fastapi import APIRouter, HTTPException, Depends, Form, Response, Request
 from passlib.context import CryptContext
 from fastapi.security import  OAuth2PasswordBearer
 from starlette import status
@@ -19,6 +19,7 @@ import os
 load_dotenv(".env")
 SECRET_KEY=os.getenv("SECRET_KEY")
 ALGORITHM=os.getenv("ALGORITHM")
+TIME_EXPIRATION=int(os.getenv("TIME_EXPIRATION"))
 
 def get_db():
     db=SessionLocal()
@@ -36,7 +37,7 @@ router=APIRouter(
 
 
 bcrypt_context=CryptContext(schemes=['bcrypt'],deprecated='auto')
-oauth2_bearer=OAuth2PasswordBearer(tokenUrl='auth/token')
+oauth2_bearer=OAuth2PasswordBearer(tokenUrl='auth/login')
 
 class OAuth2EmailRequestForm:
     def __init__(self, email: str = Form(...), password: str = Form(...)):
@@ -50,6 +51,12 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
+    
+class UserResponse(BaseModel):
+    id:int
+    name:str
+    created_at: datetime
+    updated_at: datetime
 
 class Token(BaseModel):
     access_token: str
@@ -58,7 +65,7 @@ class Token(BaseModel):
 
 #here we just create a new user
 #@router.post("/")
-@router.post("/",status_code=status.HTTP_201_CREATED)
+@router.post("/",status_code=status.HTTP_201_CREATED,response_model=UserResponse)
 async def create_user(db:db_dependency,create_user:UserCreate):
     duplicatedUser=db.query(models.Users).filter(models.Users.email==create_user.email).first()
     if duplicatedUser:
@@ -74,6 +81,8 @@ async def create_user(db:db_dependency,create_user:UserCreate):
     db.add(newUser)
     db.commit()
     db.refresh(newUser)
+    
+    return newUser
 
 #checks if the user is in the database. if it is we return it
 def authenticate_user(email:str,password:str,db:db_dependency):
@@ -87,17 +96,28 @@ def authenticate_user(email:str,password:str,db:db_dependency):
 
 #here we use the OAuth2EmailRequestForm to ask specifically for email and password and return a valid token
 #if the credentials are incorrect we return 401 HTTP exception
-@router.post("/token",response_model=Token)
-async def login_access_token(db:db_dependency,data_form:Annotated[OAuth2EmailRequestForm,Depends()]):
+@router.post("/login",response_model=Token)
+async def login_access_token(db:db_dependency,data_form:Annotated[OAuth2EmailRequestForm,Depends()],
+                             response: Response):
     user=authenticate_user(data_form.email,data_form.password,db)
 
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="The username or password do not match")
     
-    token=create_token(user.email,user.id,timedelta(minutes=20))
+    token=create_token(user.email,user.id,timedelta(minutes=TIME_EXPIRATION))
+    response.set_cookie(
+        key="auth_token",
+        value=token,
+        httponly=True,
+        secure=False,  #this is change to true for production over HTTPS
+        samesite="Lax",)
+    
+    #print("set cookie response: ",response.headers.get("Set-Cookie"))
 
     return {'access_token':token,'token_type':'bearer'}
+
+
 
 #here we create the toke usin jwt to encode 
 def create_token(email:str,user_id:int,expires_delta:timedelta):
@@ -106,11 +126,22 @@ def create_token(email:str,user_id:int,expires_delta:timedelta):
     payload.update({'exp':expires})
     return jwt.encode(payload,SECRET_KEY,ALGORITHM)
 
-async def validate_user(token:Annotated[str,Depends(oauth2_bearer)],db:db_dependency):
+
+
+async def validate_user(db:db_dependency,request:Request):
+    
+    #print("These are the cookies",request.cookies)
+    token=request.cookies.get("auth_token")
+    
+    if not token:
+        #print("no auth token received")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="User not authenticated")
     try:
         payload=jwt.decode(token,SECRET_KEY,ALGORITHM)
         email: str = payload.get("sub")  # Use .get() to avoid KeyError
         user_id: int = payload.get("id")
+        
+        #print("decoded payload",payload)
 
         if email is None or user_id is None:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
@@ -129,3 +160,11 @@ async def validate_user(token:Annotated[str,Depends(oauth2_bearer)],db:db_depend
                             detail="We could not validate the user")
 
 
+@router.get("/protected")
+def protected_route(user:models.Users=Depends(validate_user)):
+    return{"message": f"Welcome user {user.name}, you are authenticated"}
+
+@router.post("/logout")
+def logout(response:Response):
+    response.delete_cookie("auth_token")
+    return {"message":"logout successfully"}

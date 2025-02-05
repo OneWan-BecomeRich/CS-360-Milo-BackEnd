@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from typing import  Annotated, List
 import models
@@ -7,6 +8,16 @@ from pydantic import BaseModel
 from Routers import mlmodels, products, users, auth
 
 app=FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3001"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+
 models.Base.metadata.create_all(bind=engine)
 
 app.include_router(mlmodels.router)
