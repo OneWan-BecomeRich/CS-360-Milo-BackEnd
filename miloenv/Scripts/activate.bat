@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set VIRTUAL_ENV=D:\ENSIGN\CS-380\Milo-BackEnd\miloenv
+set VIRTUAL_ENV=C:\Users\nesto\OneDrive\Desktop\milo2\milo-backend\miloenv
 
 if not defined PROMPT set PROMPT=$P$G
 

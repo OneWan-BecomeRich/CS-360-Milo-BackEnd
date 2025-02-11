@@ -1,4 +1,4 @@
-#!D:\ENSIGN\CS-380\Milo-BackEnd\miloenv\Scripts\python.exe
+#!C:\Users\nesto\OneDrive\Desktop\milo2\milo-backend\miloenv\Scripts\python.exe
 
 import shopify
 import code
