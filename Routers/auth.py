@@ -32,7 +32,7 @@ db_dependency=Annotated[Session,Depends(get_db)]
 #Router creation
 router=APIRouter(
     prefix="/auth",
-    tags=["auth"]
+    tags=["Authentification"]
 )
 
 

@@ -17,13 +17,14 @@ def get_db():
 #Router creation
 router=APIRouter(
     prefix="/users",
-    tags=["users"]
+    tags=["Users"]
 )
 
 user_dependency=Annotated[models.Users,Depends(validate_user)]
 
 #users
 class UserBase(BaseModel):
+    id:int
     name:str
     email:EmailStr
     subscriptionplan:str
