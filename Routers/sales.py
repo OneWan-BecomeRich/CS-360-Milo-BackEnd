@@ -21,20 +21,8 @@ router=APIRouter(
     tags=["Sales"]
 )
 
-# class Sales(Base):
-#     __tablename__ = 'sales'
-
-#     id = Column(Integer, primary_key=True)
-#     productid = Column(Integer, ForeignKey('products.id'), nullable=False)
-#     userid = Column(Integer, ForeignKey('users.id'), nullable=False)
-#     date = Column(DateTime)
-#     quantity = Column(Integer, nullable=False)
-#     totalamount = Column(Float, nullable=False)
-#     created_at = Column(DateTime,default=func.now())
-#     updated_at = Column(DateTime,default=func.now(),onupdate=func.now())
-
-
 class ProductsBase(BaseModel):
+    id:int
     productid: int
     userid: int
     date:datetime

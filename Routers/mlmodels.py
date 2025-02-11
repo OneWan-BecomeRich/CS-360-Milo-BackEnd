@@ -23,6 +23,7 @@ router=APIRouter(
 
 #pydantic models
 class MLMBase(BaseModel):
+    id:int
     modelname: str
     apiKey:str
 

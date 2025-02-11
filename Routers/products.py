@@ -23,6 +23,7 @@ router=APIRouter(
 
 
 class ProductsBase(BaseModel):
+    id:int
     userid: int
     name: str
     category:str
