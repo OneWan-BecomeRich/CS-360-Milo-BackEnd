@@ -80,7 +80,7 @@ first do this:
 docker pull danie1999/image_backend
 docker pull danie1999/image_milo_db
 
-the run:
+then run:
 docker-compose -f docker-compose-sharing.yml up -d
 
 if necessary run:
