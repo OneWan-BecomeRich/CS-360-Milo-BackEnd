@@ -18,7 +18,7 @@ db_dependency=Annotated[Session,Depends(get_db)]
 #Router creation
 router=APIRouter(
     prefix="/products",
-    tags=["products"]
+    tags=["Products"]
 )
 
 
@@ -43,6 +43,24 @@ class ProductResponse(BaseModel):
 @router.get("/", response_model=List[ProductsBase])
 def read_products(db:db_dependency):
     return db.query(models.Products).all()
+
+@router.post("/",response_model=ProductsBase)
+def create_product(db:db_dependency,product:ProductsCreate):
+
+    newProduct=models.Products(
+    userid=product.userid,
+    name=product.name,
+    category=product.category,
+    cost=product.cost,
+    price=product.price,
+    inventorycount=product.inventorycount
+    )
+
+    db.add(newProduct)
+    db.commit()
+    db.refresh(newProduct)
+
+    return newProduct
 
 
 

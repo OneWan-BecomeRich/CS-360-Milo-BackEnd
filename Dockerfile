@@ -4,12 +4,13 @@ FROM python:3.12.6
 WORKDIR /milo-backend-docker
 
 # Copy the project files into the container
-COPY . /milo-backend-docker
+COPY requirements.txt /milo-backend-docker
 
 # Install dependencies
 RUN pip install --no-cache-dir --upgrade pip
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY . /milo-backend-docker
 # Expose the port FastAPI will run on
 EXPOSE 8000
 

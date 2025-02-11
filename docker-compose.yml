@@ -10,7 +10,7 @@ services:
     ports:
       - 5432:5432
     volumes:
-    - pgdata:/var/lib/postgresql/data
+    - ./pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 5s
@@ -19,6 +19,7 @@ services:
 
   milo-backend:
     build: .
+    image: image_backend
     container_name: milo_backend
     depends_on:
       milo-db:
@@ -27,6 +28,4 @@ services:
       - 8000:8000
     volumes: 
       - .:/milo-backend-docker
-volumes:
-    pgdata:
 

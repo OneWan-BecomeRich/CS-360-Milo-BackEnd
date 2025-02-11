@@ -5,7 +5,7 @@ from typing import  Annotated, List
 import models
 from database import engine, SessionLocal
 from pydantic import BaseModel
-from Routers import mlmodels, products, users, auth
+from Routers import mlmodels, products, users, auth, sales
 
 app=FastAPI()
 app.add_middleware(
@@ -24,6 +24,7 @@ app.include_router(mlmodels.router)
 app.include_router(products.router)
 app.include_router(users.router)
 app.include_router(auth.router)
+app.include_router(sales.router)
 # Base model for Joins
 
 class ProductUserBase(BaseModel):
