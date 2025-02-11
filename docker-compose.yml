@@ -1,0 +1,32 @@
+version: "3"
+services:
+  milo-db:
+    build: ./createdbmilo
+    image: image_milo_db
+    container_name: container_milo_db
+    restart: always
+    stdin_open: true
+    tty: true
+    ports:
+      - 5432:5432
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 5
+      timeout: 5s
+
+  milo-backend:
+    build: .
+    container_name: milo_backend
+    depends_on:
+      milo-db:
+        condition: service_healthy
+    ports:
+      - 8000:8000
+    volumes: 
+      - .:/milo-backend-docker
+volumes:
+    pgdata:
+
